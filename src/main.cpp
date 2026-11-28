@@ -675,7 +675,7 @@ void drawView(int playerx, int playery, Direction direction,
         playerx + sidewaysX >= 0 && playerx + sidewaysX < map.at(0).size()) {
       if (map.at(playery + sidewaysY).at(playerx * 1 + sidewaysX).exists) {
         // draw entrance
-        drawTexture(dungeon + " dead end1", 265, 15);
+        drawTexture(dungeon + " dead end1", 265, 9);
       } else {
         // draw wall
         drawTexture(dungeon + " wall1", 264, 8, true);
@@ -686,7 +686,7 @@ void drawView(int playerx, int playery, Direction direction,
         playerx - sidewaysX >= 0 && playerx - sidewaysX < map.at(0).size()) {
       if (map.at(playery + -sidewaysY).at(playerx - sidewaysX).exists) {
         // draw entrance
-        drawTexture(dungeon + " dead end1", 9, 15);
+        drawTexture(dungeon + " dead end1", 9, 9);
       } else {
         // draw wall
         drawTexture(dungeon + " wall1", 60, 8);
