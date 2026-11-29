@@ -669,6 +669,9 @@ void drawView(int playerx, int playery, Direction direction,
     if (!map.at(playery + forwardsY).at(playerx + forwardsX).exists) {
       // draw dead end
       drawTexture(dungeon + " dead end1", 137, 14);
+      std::cout
+          << typeid(map.at(playery + forwardsY).at(playerx + forwardsX)).name()
+          << std::endl;
     }
     // check room to the right
     if (playery + sidewaysY >= 0 && playery + sidewaysY < map.size() &&
@@ -778,19 +781,19 @@ public:
     genMap(10, 10);
   }
 
-  int findNeighbours(int x, int y) {
+  int findNeighbours(int y, int x) {
     int neighbours = 0;
 
-    if (x > 0 && map.at(x - 1).at(y).exists) {
+    if (y > 0 && map.at(y - 1).at(x).exists) {
       neighbours += 1;
     }
-    if (x < map.size() - 1 && map.at(x + 1).at(y).exists) {
+    if (y < map.size() - 1 && map.at(y + 1).at(x).exists) {
       neighbours += 1;
     }
-    if (y > 0 && map.at(x).at(y - 1).exists) {
+    if (x > 0 && map.at(y).at(x - 1).exists) {
       neighbours += 1;
     }
-    if (y < map.size() - 1 && map.at(x).at(y + 1).exists) {
+    if (x < map.size() - 1 && map.at(y).at(x + 1).exists) {
       neighbours += 1;
     }
 
@@ -912,17 +915,31 @@ public:
     int px = player.x;
     int py = player.y;
     while (rooms < maxRooms) {
-      if (findNeighbours(px, py) < 3) {
-        rooms += spawnRoomAround(px, py);
+      if (findNeighbours(py, px) < 3) {
+        rooms += spawnRoomAround(py, px);
       }
       std::vector<int> roomCoords = getRandomRoom();
-      px = roomCoords.at(0);
-      py = roomCoords.at(1);
+      px = roomCoords.at(1);
+      py = roomCoords.at(0);
     }
+
+    int doors = 0;
+    for (int i = 0; i < 3; i++) {
+      std::vector<int> roomCoords = getRandomRoom();
+      map.at(roomCoords.at(0))
+          .at(roomCoords.at(1))
+          .encounters.push_back(Door());
+      std::cout << "Making door at" << std::endl
+                << "y: " << roomCoords.at(0) << std::endl
+                << "x: " << roomCoords.at(1) << std::endl;
+    }
+
     for (int i = 0; i < map.size(); i++) {
       for (int j = 0; j < map.at(i).size(); j++) {
         if (map.at(i).at(j).x == player.x && map.at(i).at(j).y == player.y) {
           std::cout << "X";
+        } else if (!map.at(i).at(j).encounters.empty()) {
+          std::cout << "D";
         } else if (map.at(i).at(j).exists) {
           std::cout << "@";
         } else {
