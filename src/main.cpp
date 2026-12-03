@@ -4,10 +4,12 @@
 #include <cstddef>
 #include <functional>
 #include <iostream>
+#include <memory>
 #include <random>
 #include <string>
 #include <thread>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 #include "raylib.h"
@@ -382,9 +384,10 @@ class Encounter {
 public:
   int x, y;
   Texture2D texture;
+  Texture2D mapIcon;
   virtual ~Encounter() {}
 
-  void draw(int playerx, int playery) {
+  virtual void draw(int playerx, int playery) {
     // no need to draw if not visible in minimap
     // also no need to draw if we are drawing the player arrow
     if (x - playerx < 2 || y - playery < 2 || (playerx == x && playery == y)) {
@@ -407,8 +410,8 @@ public:
     }
 
     DrawTexturePro(
-        texture, {0, 0, (float)texture.width, (float)texture.height},
-        {xrel(drawx), yrel(drawy), xrel(texture.width), yrel(texture.height)},
+        mapIcon, {0, 0, (float)mapIcon.width, (float)mapIcon.height},
+        {xrel(drawx), yrel(drawy), xrel(mapIcon.width), yrel(mapIcon.height)},
         {0, 0}, 0, WHITE);
   }
 };
@@ -458,7 +461,7 @@ public:
   int x, y;
   bool exists;
   Texture2D texture;
-  std::vector<Encounter> encounters;
+  std::vector<std::unique_ptr<Encounter>> encounters;
 
   Room(bool exists) {
     this->exists = exists;
@@ -528,8 +531,9 @@ public:
                        {0, 0}, 0, WHITE);
       }
 
-      if (encounters.size() > 0) {
-        encounters.at(0).draw(playerx, playery);
+      if (!encounters.empty()) {
+        encounters.at(0)->draw(playerx, playery);
+        std::cout << typeid(encounters.at(0)).name() << std::endl;
       }
     }
   }
@@ -669,9 +673,6 @@ void drawView(int playerx, int playery, Direction direction,
     if (!map.at(playery + forwardsY).at(playerx + forwardsX).exists) {
       // draw dead end
       drawTexture(dungeon + " dead end1", 137, 14);
-      std::cout
-          << typeid(map.at(playery + forwardsY).at(playerx + forwardsX)).name()
-          << std::endl;
     }
     // check room to the right
     if (playery + sidewaysY >= 0 && playery + sidewaysY < map.size() &&
@@ -901,7 +902,7 @@ public:
       for (int j = 0; j < sizex; j++) {
         row.push_back(Room(false));
       }
-      map.push_back(row);
+      map.push_back(std::move(row));
     }
 
     player.x = sizex / 2;
@@ -928,7 +929,7 @@ public:
       std::vector<int> roomCoords = getRandomRoom();
       map.at(roomCoords.at(0))
           .at(roomCoords.at(1))
-          .encounters.push_back(Door());
+          .encounters.push_back(std::make_unique<Door>());
       std::cout << "Making door at" << std::endl
                 << "y: " << roomCoords.at(0) << std::endl
                 << "x: " << roomCoords.at(1) << std::endl;
@@ -1255,7 +1256,7 @@ void Card::use(Game &game) {
 };
 
 int main(void) {
-  SetTraceLogLevel(LOG_NONE);
+  // SetTraceLogLevel(LOG_NONE);
   const float screenWidth = WIDTH;
   const float screenHeight = HEIGHT;
 
