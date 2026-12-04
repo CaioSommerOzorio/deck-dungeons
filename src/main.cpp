@@ -570,6 +570,15 @@ void drawView(int playerx, int playery, Direction direction,
     if (!map.at(playery + (forwardsY * 3)).at(playerx + forwardsX * 3).exists) {
       // draw dead end
       drawTexture(dungeon + " dead end3", 173, 51);
+      if (!map.at(playery + (forwardsY * 3))
+               .at(playerx + forwardsX * 3)
+               .encounters.empty() &&
+          map.at(playery + (forwardsY * 3))
+                  .at(playerx + forwardsX * 3)
+                  .encounters.at(0)
+                  .type == "door") {
+        drawTexture(dungeon + " dead door3", 173, 51);
+      }
     }
     // check room to the right
     if (playery + (forwardsY * 2) + sidewaysY >= 0 &&
@@ -911,6 +920,7 @@ public:
       map.at(roomCoords.at(0))
           .at(roomCoords.at(1))
           .encounters.push_back(Encounter("door"));
+      map.at(roomCoords.at(0)).at(roomCoords.at(1)).exists = false;
       std::cout << "Making door at" << std::endl
                 << "y: " << roomCoords.at(0) << std::endl
                 << "x: " << roomCoords.at(1) << std::endl;
@@ -1262,6 +1272,19 @@ int main(void) {
       {"mystery wall1", LoadTexture("assets/dungeons/mystery/wall1.png")},
       {"mystery wall2", LoadTexture("assets/dungeons/mystery/wall2.png")},
       {"mystery wall3", LoadTexture("assets/dungeons/mystery/wall3.png")},
+
+      {"mystery dead door1",
+       LoadTexture("assets/dungeons/mystery/dead_door1.png")},
+      {"mystery dead door2",
+       LoadTexture("assets/dungeons/mystery/dead_door2.png")},
+      {"mystery dead door3",
+       LoadTexture("assets/dungeons/mystery/dead_door3.png")},
+      {"mystery door_wall1",
+       LoadTexture("assets/dungeons/mystery/door_wall1.png")},
+      {"mystery door_wall2",
+       LoadTexture("assets/dungeons/mystery/door_wall2.png")},
+      {"mystery door_wall3",
+       LoadTexture("assets/dungeons/mystery/door_wall3.png")},
 
       // Mini map
       {"room map", LoadTexture("assets/minimap/room.png")},
