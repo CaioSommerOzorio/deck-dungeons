@@ -383,9 +383,13 @@ public:
 class Encounter {
 public:
   int x, y;
-  Texture2D texture;
   Texture2D mapIcon;
-  virtual ~Encounter() {}
+  std::string type;
+
+  Encounter(std::string type) {
+    this->type = type;
+    mapIcon = textures[type + " map"];
+  }
 
   virtual void draw(int playerx, int playery) {
     // no need to draw if not visible in minimap
@@ -416,35 +420,6 @@ public:
   }
 };
 
-class Enemy : public Encounter {
-public:
-  std::string type;
-  int hp;
-  int attack;
-  int x, y;
-  Texture2D mapIcon;
-  Texture2D texture;
-
-  Enemy(int hp, int attack, int x, int y) {
-    mapIcon = textures["enemy map"];
-    this->hp = hp;
-    this->attack = attack;
-    this->x = x;
-    this->y = y;
-  }
-};
-
-class Door : public Encounter {
-public:
-  Texture2D mapIcon;
-  Texture2D texture;
-
-  Door() {
-    mapIcon = textures["door map"];
-    texture = textures["map view"];
-  }
-};
-
 class Player {
 public:
   int x, y;
@@ -461,7 +436,7 @@ public:
   int x, y;
   bool exists;
   Texture2D texture;
-  std::vector<std::unique_ptr<Encounter>> encounters;
+  std::vector<Encounter> encounters;
 
   Room(bool exists) {
     this->exists = exists;
@@ -489,6 +464,17 @@ public:
           texture, {0, 0, (float)texture.width, (float)texture.height},
           {xrel(drawx), yrel(drawy), xrel(texture.width), yrel(texture.height)},
           {0, 0}, 0, WHITE);
+
+      if (!encounters.empty()) {
+        encounters.at(0).draw(playerx, playery);
+        DrawTexturePro(encounters.at(0).mapIcon,
+                       {0, 0, (float)encounters.at(0).mapIcon.width,
+                        (float)encounters.at(0).mapIcon.height},
+                       {xrel(drawx + 2), yrel(drawy + 2),
+                        xrel(encounters.at(0).mapIcon.width),
+                        yrel(encounters.at(0).mapIcon.height)},
+                       {0, 0}, 0, WHITE);
+      }
 
       Texture2D connectionHorizontal = textures["connection horizontal"];
       Texture2D connectionVertical = textures["connection vertical"];
@@ -529,11 +515,6 @@ public:
                         xrel(connectionVertical.width),
                         yrel(connectionVertical.height)},
                        {0, 0}, 0, WHITE);
-      }
-
-      if (!encounters.empty()) {
-        encounters.at(0)->draw(playerx, playery);
-        std::cout << typeid(encounters.at(0)).name() << std::endl;
       }
     }
   }
@@ -902,7 +883,7 @@ public:
       for (int j = 0; j < sizex; j++) {
         row.push_back(Room(false));
       }
-      map.push_back(std::move(row));
+      map.push_back(row);
     }
 
     player.x = sizex / 2;
@@ -929,7 +910,7 @@ public:
       std::vector<int> roomCoords = getRandomRoom();
       map.at(roomCoords.at(0))
           .at(roomCoords.at(1))
-          .encounters.push_back(std::make_unique<Door>());
+          .encounters.push_back(Encounter("door"));
       std::cout << "Making door at" << std::endl
                 << "y: " << roomCoords.at(0) << std::endl
                 << "x: " << roomCoords.at(1) << std::endl;
